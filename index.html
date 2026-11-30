@@ -16,14 +16,21 @@
         .container {
             background: #ffffff;
             width: 100%;
-            max-width: 520px;
+            max-width: 540px;
             padding: 30px;
             border-radius: 12px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
         }
         h1 { margin: 0 0 8px; color: #1e293b; font-size: 24px; }
-        p.subtitle { margin: 0 0 24px; color: #64748b; font-size: 14px; }
+        .subtitle { margin: 0 0 24px; color: #64748b; font-size: 14px; }
         .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+        }
         input[type="text"], select {
             padding: 10px 12px;
             border: 1px solid #cbd5e1;
@@ -31,7 +38,7 @@
             font-size: 14px;
         }
         input[type="text"] { flex: 1; }
-        button.add-btn {
+        .add-btn {
             background: #2563eb;
             color: #ffffff;
             border: none;
@@ -40,7 +47,7 @@
             font-weight: 600;
             cursor: pointer;
         }
-        button.add-btn:hover { background: #1d4ed8; }
+        .add-btn:hover { background: #1d4ed8; }
         ul { list-style: none; padding: 0; margin: 0; }
         li {
             display: flex;
@@ -72,20 +79,22 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <main class="container">
         <h1>Student Task Manager</h1>
         <p class="subtitle">Deployed automatically via Jenkins, SonarQube &amp; Docker</p>
-        <div class="input-group">
-            <input type="text" id="taskInput" placeholder="Enter assignment or lab task...">
-            <select id="prioritySelect" aria-label="Task Priority">
+        <form id="taskForm" class="input-group">
+            <label for="taskInput" class="sr-only">Task description</label>
+            <input type="text" id="taskInput" placeholder="Enter assignment or lab task..." required>
+            <label for="prioritySelect" class="sr-only">Task priority</label>
+            <select id="prioritySelect">
                 <option value="High">High</option>
                 <option value="Medium" selected>Medium</option>
                 <option value="Low">Low</option>
             </select>
-            <button class="add-btn" onclick="addTask()">Add</button>
-        </div>
+            <button type="submit" class="add-btn">Add</button>
+        </form>
         <ul id="taskList"></ul>
-    </div>
+    </main>
 
     <script>
         const tasks = [
@@ -96,31 +105,55 @@
         function renderTasks() {
             const list = document.getElementById('taskList');
             list.innerHTML = '';
+
             tasks.forEach((task) => {
                 const li = document.createElement('li');
-                li.innerHTML = `
-                    <div class="task-info">
-                        <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${task.id})" aria-label="Mark task complete">
-                        <span class="${task.done ? 'completed' : ''}">${escapeHtml(task.text)}</span>
-                        <span class="badge ${task.priority}">${task.priority}</span>
-                    </div>
-                    <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
-                `;
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'task-info';
+
+                const checkboxId = `task-${task.id}`;
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = checkboxId;
+                checkbox.checked = task.done;
+                checkbox.addEventListener('change', () => toggleTask(task.id));
+
+                const label = document.createElement('label');
+                label.htmlFor = checkboxId;
+                label.textContent = task.text;
+                if (task.done) {
+                    label.className = 'completed';
+                }
+
+                const badge = document.createElement('span');
+                badge.className = `badge ${task.priority}`;
+                badge.textContent = task.priority;
+
+                infoDiv.appendChild(checkbox);
+                infoDiv.appendChild(label);
+                infoDiv.appendChild(badge);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.addEventListener('click', () => deleteTask(task.id));
+
+                li.appendChild(infoDiv);
+                li.appendChild(deleteBtn);
                 list.appendChild(li);
             });
         }
 
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-
-        function addTask() {
+        function addTask(event) {
+            event.preventDefault();
             const input = document.getElementById('taskInput');
             const priority = document.getElementById('prioritySelect').value;
             const text = input.value.trim();
-            if (!text) return;
+            if (!text) {
+                return;
+            }
             tasks.push({ id: Date.now(), text, priority, done: false });
             input.value = '';
             renderTasks();
@@ -128,16 +161,21 @@
 
         function toggleTask(id) {
             const task = tasks.find((t) => t.id === id);
-            if (task) task.done = !task.done;
+            if (task) {
+                task.done = !task.done;
+            }
             renderTasks();
         }
 
         function deleteTask(id) {
             const index = tasks.findIndex((t) => t.id === id);
-            if (index !== -1) tasks.splice(index, 1);
+            if (index !== -1) {
+                tasks.splice(index, 1);
+            }
             renderTasks();
         }
 
+        document.getElementById('taskForm').addEventListener('submit', addTask);
         renderTasks();
     </script>
 </body>
