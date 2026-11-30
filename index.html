@@ -2,10 +2,143 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>DevSecOps Application</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Manager</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: #f0f4f8;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 520px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        }
+        h1 { margin: 0 0 8px; color: #1e293b; font-size: 24px; }
+        p.subtitle { margin: 0 0 24px; color: #64748b; font-size: 14px; }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input[type="text"], select {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        input[type="text"] { flex: 1; }
+        button.add-btn {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button.add-btn:hover { background: #1d4ed8; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        li:last-child { border-bottom: none; }
+        .task-info { display: flex; align-items: center; gap: 10px; }
+        .completed { text-decoration: line-through; color: #94a3b8; }
+        .badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .High { background: #fee2e2; color: #b91c1c; }
+        .Medium { background: #fef3c7; color: #b45309; }
+        .Low { background: #dcfce7; color: #15803d; }
+        .delete-btn {
+            background: transparent;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
 </head>
 <body>
-    <h1>Welcome to DevSecOps Lab</h1>
-    <p>My first automated CI/CD pipeline.</p>
+    <div class="container">
+        <h1>Student Task Manager</h1>
+        <p class="subtitle">Deployed automatically via Jenkins, SonarQube &amp; Docker</p>
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Enter assignment or lab task...">
+            <select id="prioritySelect" aria-label="Task Priority">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+            </select>
+            <button class="add-btn" onclick="addTask()">Add</button>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+
+    <script>
+        const tasks = [
+            { id: 1, text: 'Complete DevSecOps CI/CD Pipeline Lab', priority: 'High', done: true },
+            { id: 2, text: 'Verify SonarQube Quality Gate', priority: 'Medium', done: false }
+        ];
+
+        function renderTasks() {
+            const list = document.getElementById('taskList');
+            list.innerHTML = '';
+            tasks.forEach((task) => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="task-info">
+                        <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${task.id})" aria-label="Mark task complete">
+                        <span class="${task.done ? 'completed' : ''}">${escapeHtml(task.text)}</span>
+                        <span class="badge ${task.priority}">${task.priority}</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const priority = document.getElementById('prioritySelect').value;
+            const text = input.value.trim();
+            if (!text) return;
+            tasks.push({ id: Date.now(), text, priority, done: false });
+            input.value = '';
+            renderTasks();
+        }
+
+        function toggleTask(id) {
+            const task = tasks.find((t) => t.id === id);
+            if (task) task.done = !task.done;
+            renderTasks();
+        }
+
+        function deleteTask(id) {
+            const index = tasks.findIndex((t) => t.id === id);
+            if (index !== -1) tasks.splice(index, 1);
+            renderTasks();
+        }
+
+        renderTasks();
+    </script>
 </body>
 </html>
